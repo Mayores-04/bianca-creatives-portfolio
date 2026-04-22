@@ -2,64 +2,125 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen w-full bg-white ">
+      <div className="flex h-full w-full items-stretch">
+        {/* Left content area (60%) */}
+        <main className="w-[60%] relative px-8 lg:px-16 py-16">
+          <div className="max-w-[1100px]">
+            <div className="relative">
+              <h1
+                className="w-full text-[12vw] lg:text-[220px] leading-[1] text-center font-extrabold uppercase bg-clip-text text-transparent bg-gradient-to-t from-[#fa96c6] to-[#942446] tracking-[0.03em] lg:tracking-[0.01em]"
+                style={{
+                  fontFamily: "Impact, var(--font-heading), sans-serif",
+                }}
+              >
+                PORTFOLIO
+              </h1>
+
+              <h2
+                className="w-full absolute text-center left-0 -bottom-8 lg:-bottom-16 text-4xl lg:text-[100px] leading-[1] font-normal text-black/90 tracking-[0.02em]"
+                style={{
+                  fontFamily: '"Eyesome Script", var(--font-script), cursive',
+                  letterSpacing: "0.02em",
+                }}
+              >
+                Angelika Bianca Upao
+              </h2>
+            </div>
+
+            <div className="mt-12 w-full flex justify-center items-center h-full ">
+              <div className="w-[320px] sm:w-[320px] lg:w-[400px]">
+                <Image
+                  src="/assets/toolsnobg.png"
+                  alt="Tools and software icons"
+                  width={720}
+                  height={720}
+                  className="object-contain w-full h-auto"
+                  priority
+                />
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Right sidebar (40%) */}
+        <aside className="w-[40%] relative flex items-center justify-center overflow-visible">
+          <div className="absolute inset-0 bg-gradient-to-l from-[#fa96c6] to-[#942446]"></div>
+
+          <div
+            className="absolute inset-y-0 right-0 w-4/5 overflow-hidden pointer-events-none flex items-stretch"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to right, black 20%, rgba(0,0,0,0.8) 45%, rgba(0,0,0,0.45) 65%, transparent 100%)",
+              maskImage:
+                "linear-gradient(to right, black 20%, rgba(0,0,0,0.8) 45%, rgba(0,0,0,0.45) 65%, transparent 100%)",
+            }}
           >
+            {Array.from({ length: 3 }).map((_, col) => (
+              <div
+                key={col}
+                className="flex-1 overflow-hidden flex justify-center"
+                style={{ opacity: 1 - col * 0.2 }}
+              >
+                <div
+                  className="flex flex-col"
+                  style={{
+                    animation: `marqueeUp ${20 + col * 2}s linear infinite`,
+                    willChange: "transform",
+                  }}
+                >
+                  {Array.from({ length: 20 }).map((_, row) => (
+                    <span
+                      key={row}
+                      className="font-extrabold uppercase"
+                      style={{
+                        writingMode: "vertical-rl",
+                        transform: "rotate(180deg)",
+                        fontSize: "clamp(4.4rem, 16vw, 12rem)",
+                        fontFamily:
+                          "var(--font-bebas), var(--font-heading), sans-serif",
+                        letterSpacing: "0.08em",
+                        color: "transparent",
+                        WebkitTextStroke: "3px rgba(255,255,255,0.9)",
+                        lineHeight: "1",
+                        paddingInline: "0.3rem 0",
+                        whiteSpace: "pre",
+                      }}
+                    >
+                      {"ANGELIKA BIANCA\u00A0\u00A0"}
+                      {"ANGELIKA BIANCA"}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            <style>{`
+              @keyframes marqueeUp {
+                0% { transform: translateY(0); }
+                100% { transform: translateY(-50%); }
+              }
+            `}</style>
+          </div>
+
+          <div className="relative z-10 w-full flex items-center justify-center overflow-visible">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src="/personalpic/biancahomepagepic.png"
+              alt="Angelika Bianca Upao"
+              width={1000}
+              height={1700}
+              priority
+              style={{
+                height: "100vh",
+                width: "auto",
+                objectFit: "cover",
+                transform: "translateX(-23rem)",
+              }}
+              className="select-none"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
