@@ -1,12 +1,91 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
 
 type MarqueeProps = {
   text: string;
 };
 
-export default function Marquee({ text }: MarqueeProps) {
+function MarqueeTrack({
+  text,
+  trackRef,
+}: {
+  text: string;
+  trackRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const content = (
+    <>
+      <span className="inline-block shrink-0 pr-16 text-[clamp(48px,9vw,160px)] leading-[0.85] text-white">
+        {text}&nbsp;&nbsp;&nbsp;{text}&nbsp;&nbsp;&nbsp;
+      </span>
+      <span className="inline-block shrink-0 pr-16 text-[clamp(48px,9vw,160px)] leading-[0.85] text-white">
+        {text}&nbsp;&nbsp;&nbsp;{text}&nbsp;&nbsp;&nbsp;
+      </span>
+      <span className="inline-block shrink-0 pr-16 text-[clamp(48px,9vw,160px)] leading-[0.85] text-white">
+        {text}&nbsp;&nbsp;&nbsp;{text}&nbsp;&nbsp;&nbsp;
+      </span>
+    </>
+  );
+
   return (
-    <div className="absolute bottom-0 left-0 w-full h-40 lg:h-48 bg-gradient-to-r from-[#942446] to-[#fa96c6] overflow-hidden">
+    <div
+      ref={trackRef}
+      className="flex w-max will-change-transform [transform:translate3d(0,0,0)]"
+    >
+      <div className="flex shrink-0">{content}</div>
+      <div className="flex shrink-0">{content}</div>
+    </div>
+  );
+}
+
+export default function Marquee({ text }: MarqueeProps) {
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const midRef = useRef<HTMLDivElement | null>(null);
+  const botRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const tweens: gsap.core.Tween[] = [];
+
+    const setup = (el: HTMLDivElement | null, duration: number) => {
+      if (!el) return;
+
+      const distance = el.scrollWidth / 2;
+      if (!distance) return;
+
+      gsap.set(el, {
+        x: -distance,
+        force3D: true,
+      });
+
+      const tween = gsap.to(el, {
+        x: 0,
+        duration,
+        ease: "none",
+        repeat: -1,
+        force3D: true,
+        modifiers: {
+          x: (value) => {
+            const current = parseFloat(value);
+            const wrapped = ((current + distance) % distance) - distance;
+            return `${wrapped}px`;
+          },
+        },
+      });
+
+      tweens.push(tween);
+    };
+
+    setup(topRef.current, 80);
+    setup(midRef.current, 90);
+    setup(botRef.current, 100);
+
+    return () => tweens.forEach((t) => t.kill());
+  }, [text]);
+
+  return (
+    <div className="absolute bottom-0 left-0 w-full h-40 lg:h-48 overflow-hidden bg-gradient-to-r from-[#942446] to-[#fa96c6]">
+      {/* subtle overlay */}
       <div
         className="absolute inset-0 opacity-20"
         style={{
@@ -15,83 +94,33 @@ export default function Marquee({ text }: MarqueeProps) {
         }}
       />
 
-      {/* Rotated text overlay only — keeps the gradient background intact */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+      {/* rotated marquee */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
         <div
-          className="relative left-0 w-[200%] lg:w-[180%]"
+          className="relative w-[200%] lg:w-[180%] h-[380px]"
           style={{
-            transformOrigin: "center center",
+            transformOrigin: "center",
             transform: "rotate(-10deg) translate(-4%,-14%)",
-            height: "380px",
           }}
         >
-          {/* three stacked marquee layers */}
-          <div className="relative w-full">
-            <div className="absolute left-0 top-0 w-full">
-              <div
-                className="marquee marquee-top"
-                style={{ fontFamily: "var(--font-bebas), sans-serif" }}
-              >
-                <div className="marq-inner">
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                </div>
-              </div>
+          <div className="relative w-full font-extrabold whitespace-nowrap [font-family:var(--font-bebas),sans-serif]">
+            {/* TOP */}
+            <div className="absolute w-full opacity-60">
+              <MarqueeTrack text={text} trackRef={topRef} />
             </div>
 
-            <div
-              className="absolute left-0 top-0 w-full"
-              style={{ transform: "translateY(140px)" }}
-            >
-              <div
-                className="marquee marquee-mid"
-                style={{ fontFamily: "var(--font-bebas), sans-serif" }}
-              >
-                <div className="marq-inner">
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                </div>
-              </div>
+            {/* MID */}
+            <div className="absolute w-full opacity-35 translate-y-[140px]">
+              <MarqueeTrack text={text} trackRef={midRef} />
             </div>
 
-            <div
-              className="absolute left-0 top-0 w-full"
-              style={{ transform: "translateY(280px)" }}
-            >
-              <div
-                className="marquee marquee-bot"
-                style={{ fontFamily: "var(--font-bebas), sans-serif" }}
-              >
-                <div className="marq-inner">
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                  <span className="marq-item">{text}&nbsp;&nbsp;&nbsp;</span>
-                </div>
-              </div>
+            {/* BOT */}
+            <div className="absolute w-full opacity-10 translate-y-[280px]">
+              <MarqueeTrack text={text} trackRef={botRef} />
             </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        .marquee { font-weight: 800; white-space: nowrap; }
-        .marq-inner { display: flex; width: 200%; will-change: transform; }
-        .marq-item { font-size: clamp(48px, 9vw, 160px); line-height: 0.85; color: #ffffff; display: inline-block; padding-right: 4rem; }
-
-        .marquee-top .marq-inner { animation: marqueeTop 20s linear infinite; animation-delay: -10s; animation-fill-mode: both; }
-        .marquee-mid .marq-inner { animation: marqueeMid 26s linear infinite; animation-delay: -13s; animation-fill-mode: both; }
-        .marquee-bot .marq-inner { animation: marqueeBot 34s linear infinite; animation-delay: -17s; animation-fill-mode: both; }
-
-        .marquee-top { opacity: 0.6; }
-        .marquee-mid { opacity: 0.35; }
-        .marquee-bot { opacity: 0.12; }
-
-        @keyframes marqueeTop { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }
-        @keyframes marqueeMid { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }
-        @keyframes marqueeBot { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }
-      `}</style>
     </div>
   );
 }

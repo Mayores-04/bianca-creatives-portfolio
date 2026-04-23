@@ -48,7 +48,7 @@ export default function Home() {
         <aside className="w-[40%] relative flex items-center justify-center overflow-visible">
           <div className="absolute inset-0 bg-gradient-to-l from-[#fa96c6] to-[#942446]"></div>
 
-          <VerticalMarquee text={"ANGELIKA BIANCA"} />
+          <VerticalMarquee text={"ANGELIKA BIANCA"} baseDuration={800} />
 
           <div className="relative z-10 w-full flex items-center justify-center overflow-visible">
             <Image
